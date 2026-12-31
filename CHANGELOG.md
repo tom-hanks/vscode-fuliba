@@ -3,6 +3,19 @@
 福利吧扩展的全部版本变更。格式大体沿用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.10.0] - 2026-12-31
+
+### 新增
+
+- **正文里的链接改为在 VS Code 里内嵌打开**：帖子/文章正文里点到「不是站内帖子、也不是门户文章」的链接时，不再唤起系统浏览器，而是在编辑器里新开一个标签（`iframe` 内嵌网页），顶部一条地址栏 + 刷新 + 「在浏览器打开」手动兜底按钮。每个地址一个标签，同地址复用。
+  - 限制：站点带 `X-Frame-Options` / `frame-ancestors` 的会白屏，只能点顶部按钮跳浏览器；内嵌页带不上插件 Cookie，站内页面是游客态。
+
+### 修复
+
+- **点正文链接时系统浏览器也跟着被唤起**：页面里虽然 `preventDefault()` 了，但 VS Code 在 webview 的 `window` 上挂了一个 `handleInnerClick` 监听，它不看 `defaultPrevented`，无条件 `postMessage('did-click-link')` 触发 `openExternal`。现在链接分支里补上 `stopPropagation()`，掐断冒泡。
+- **附件区 / 签名区链接漏拦**：`thread.js` 之前只拦 `.post-content a[href]`，正文之外的链接走 webview 原生导航，VS Code 会弹「是否要 Code 打开外部网站」。现在拦全部 `a[href]`。
+- **点「换 MP3 音轨」会把页面滚回顶部**：`href="#"` 的链接冒泡到 window 被 VS Code `scrollTo(0, 0)`。同样补了 `stopPropagation()`。
+
 ## [0.9.1] - 2026-09-17
 
 ### 改动

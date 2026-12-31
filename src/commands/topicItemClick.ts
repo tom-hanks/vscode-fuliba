@@ -8,13 +8,14 @@ import { ThreadDetail, ThreadSupport } from '../models';
 import Global from '../global';
 import { ensureAudioFixed, cachedFixPath, findFfmpeg, FfmpegMissingError } from '../audioFix';
 import { ensureMediaServer, mediaUrlFor } from '../mediaServer';
+import { openWebPage } from './webPanel';
 
 /** 已打开的帖子面板，key 为 tid */
 const panels = new Map<number, vscode.WebviewPanel>();
 
 /**
  * 正文里的链接点击后走这里。
- * 站内帖子链接用插件自己打开，其余一律交给系统浏览器。
+ * 站内帖子链接用插件自己打开，其余在 VS Code 里新开一个内嵌网页面板。
  */
 function handleOpenUrl(url: string | undefined): void {
 	if (!url) {
@@ -25,11 +26,11 @@ function handleOpenUrl(url: string | undefined): void {
 		void openThread(tid);
 		return;
 	}
-	if (/^https?:/i.test(url)) {
-		void vscode.env.openExternal(vscode.Uri.parse(url));
+	const target = /^https?:/i.test(url) ? url : `${Global.getSiteUrl()}/${url.replace(/^\/+/, '')}`;
+	if (openWebPage(target)) {
 		return;
 	}
-	void vscode.env.openExternal(vscode.Uri.parse(`${Global.getSiteUrl()}/${url.replace(/^\/+/, '')}`));
+	void vscode.env.openExternal(vscode.Uri.parse(target));
 }
 
 function shortTitle(title: string): string {

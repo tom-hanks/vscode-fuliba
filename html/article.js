@@ -152,10 +152,14 @@
 			return;
 		}
 
-		// 3. 链接：门户文章留在面板里读，其余交给系统浏览器（由扩展侧判定）
+		// 3. 链接：门户文章留在面板里读，其余走内嵌网页面板（由扩展侧判定）
 		const link = event.target.closest('a[href]');
 		if (link) {
 			event.preventDefault();
+			// VS Code 在 webview 的 window 上还挂了一个 click 监听（handleInnerClick），
+			// 它不看 defaultPrevented，无条件 postMessage 'did-click-link' → 唤起系统浏览器。
+			// 事件会从 document 继续冒泡到 window，所以必须在这里掐断。
+			event.stopPropagation();
 			const href = link.getAttribute('href');
 			if (href && !/^#/.test(href)) {
 				vscode.postMessage({ command: 'openUrl', url: href });

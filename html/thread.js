@@ -689,6 +689,7 @@
 		const fixLink = event.target.closest('.fix-audio');
 		if (fixLink) {
 			event.preventDefault();
+			event.stopPropagation();
 			const src = fixLink.dataset.src;
 			// 去重交给 requestAudioFix：已经在转的不再发第二次
 			if (src) {
@@ -713,11 +714,20 @@
 			return;
 		}
 
-		// 3. 正文外链交给系统浏览器，避免在 webview 里被拦
-		const link = event.target.closest('.post-content a[href]');
+		// 3. 其余链接一律交给扩展路由（站内帖子/内嵌网页面板），**不能只挑 .post-content**：
+		//    附件区、签名区这些也在正文之外，漏掉的话 webview 会自己导航，
+		//    VS Code 就弹「是否要 Code 打开外部网站」，点确定便把系统浏览器唤起来。
+		const link = event.target.closest('a[href]');
 		if (link) {
 			event.preventDefault();
-			vscode.postMessage({ command: 'openUrl', url: link.getAttribute('href') });
+			// VS Code 在 webview 的 window 上还挂了一个 click 监听（handleInnerClick），
+			// 它不看 defaultPrevented，无条件 postMessage 'did-click-link' → 唤起系统浏览器。
+			// 事件会从 document 继续冒泡到 window，所以必须在这里掐断。
+			event.stopPropagation();
+			const href = link.getAttribute('href');
+			if (href && !/^#/.test(href)) {
+				vscode.postMessage({ command: 'openUrl', url: href });
+			}
 		}
 	});
 })();

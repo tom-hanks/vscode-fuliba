@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{cspSource}} 'unsafe-inline'; script-src 'nonce-{{nonce}}'; frame-src https: http:;">
+	<title>{{title}}</title>
+	<style>
+		html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+		body {
+			display: flex;
+			flex-direction: column;
+			font-family: var(--vscode-font-family);
+			font-size: var(--vscode-font-size);
+			color: var(--vscode-foreground);
+			background: var(--vscode-editor-background);
+		}
+		.bar {
+			flex: 0 0 auto;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 5px 10px;
+			border-bottom: 1px solid var(--vscode-panel-border);
+		}
+		.addr {
+			flex: 1 1 auto;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			color: var(--vscode-descriptionForeground);
+			user-select: text;
+		}
+		button {
+			flex: 0 0 auto;
+			padding: 3px 10px;
+			font-family: inherit;
+			font-size: inherit;
+			color: var(--vscode-button-secondaryForeground);
+			background: var(--vscode-button-secondaryBackground);
+			border: none;
+			border-radius: 3px;
+			cursor: pointer;
+		}
+		button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+		iframe {
+			flex: 1 1 auto;
+			width: 100%;
+			border: 0;
+			background: #fff;
+		}
+	</style>
+</head>
+<body>
+	<div class="bar">
+		<span class="addr" title="{{url}}">{{url}}</span>
+		<button data-command="reload">刷新</button>
+		<button data-command="openInBrowser">在浏览器打开</button>
+	</div>
+	<iframe src="{{url}}" referrerpolicy="no-referrer"></iframe>
+	<script nonce="{{nonce}}">
+		const vscode = acquireVsCodeApi();
+		const frame = document.querySelector('iframe');
+		document.querySelectorAll('button[data-command]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				if (btn.dataset.command === 'reload') {
+					// 跨域 iframe 读不到 contentWindow.location，重设 src 让它自己重走一遍加载
+					frame.src = frame.src;
+					return;
+				}
+				vscode.postMessage({ command: btn.dataset.command });
+			});
+		});
+	</script>
+</body>
+</html>

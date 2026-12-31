@@ -3,6 +3,7 @@ import * as path from 'path';
 import { renderPage } from '../render';
 import { fetchPortalArticle, parsePortalArticleLink, articleBaseUrl } from '../portal';
 import Global from '../global';
+import { openWebPage } from './webPanel';
 
 /**
  * 门户文章面板。
@@ -78,7 +79,7 @@ function openExternal(url: string): void {
 	void vscode.env.openExternal(vscode.Uri.parse(url));
 }
 
-/** 正文里点的链接：门户文章留在面板里读，别的都交给系统浏览器 */
+/** 正文里点的链接：门户文章留在面板里读，别的在 VS Code 里新开一个内嵌网页面板 */
 function routeOpen(url: string | undefined): void {
 	if (!url) {
 		return;
@@ -88,7 +89,10 @@ function routeOpen(url: string | undefined): void {
 		void showArticle(current, target.base, target.page);
 		return;
 	}
-	openExternal(url);
+	const abs = /^https?:/i.test(url) ? url : `${Global.getSiteUrl()}/${url.replace(/^\/+/, '')}`;
+	if (!openWebPage(abs)) {
+		openExternal(abs);
+	}
 }
 
 function handleMessage(message: { command: string; page?: number; url?: string }): void {

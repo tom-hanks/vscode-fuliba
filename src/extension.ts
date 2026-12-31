@@ -5,6 +5,7 @@ import ForumProvider from './providers/ForumProvider';
 import { NODE, TreeNode } from './providers/BaseProvider';
 import openThread, { disposeAllPanels } from './commands/topicItemClick';
 import openArticle, { disposeArticlePanel } from './commands/articlePanel';
+import { disposeWebPanels } from './commands/webPanel';
 import setCookie, { clearCookie } from './commands/cookie';
 import { searchThreads, extractTid, getForumGroupsCached } from './discuz';
 import { LoginRequiredError } from './error';
@@ -382,6 +383,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 export function deactivate(): void {
 	disposeAllPanels();
 	disposeArticlePanel();
+	disposeWebPanels();
 	disposeMediaServer();
 	Global.context = undefined;
 }
